@@ -13,3 +13,4 @@ RANKED_SOLO_QUEUE = 420
 
 DATA_DIR = Path(os.getenv("WINCON_DATA_DIR", Path(__file__).resolve().parent.parent / "data"))
 DB_PATH = DATA_DIR / "wincon.db"
+CORPUS_DB_PATH = DATA_DIR / "corpus.db"

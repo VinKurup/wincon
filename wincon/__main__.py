@@ -14,6 +14,15 @@ def main():
     p_stats = sub.add_parser("stats", help="summarize stored matches (sanity check)")
     p_stats.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
 
+    p_deaths = sub.add_parser("deaths", help="death-context report over your games")
+    p_deaths.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
+
+    p_feat = sub.add_parser("features", help="extract training states from the corpus")
+    p_feat.add_argument("--out", default="data/features.csv")
+    p_feat.add_argument(
+        "--all-frames", action="store_true", help="every frame instead of 5-min sampling"
+    )
+
     args = parser.parse_args()
     if args.command == "pull":
         from .pull import pull
@@ -23,6 +32,14 @@ def main():
         from .stats import stats
 
         stats(args.riot_id)
+    elif args.command == "deaths":
+        from .deaths import report
+
+        report(args.riot_id)
+    elif args.command == "features":
+        from .features import extract
+
+        extract(args.out, all_frames=args.all_frames)
 
 
 if __name__ == "__main__":

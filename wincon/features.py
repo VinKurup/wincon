@@ -112,16 +112,22 @@ def sample_states(match_id, states):
     return [rng.choice(group) for _, group in sorted(by_interval.items())]
 
 
-def extract(out_path, all_frames=False):
+def extract(out_path, all_frames=False, patches=None):
+    """patches: optional list of gameVersion prefixes to keep, e.g. ["16.13", "16.12"]."""
     conn = sqlite3.connect(CORPUS_DB_PATH)
     conn.execute("PRAGMA busy_timeout=10000")
-    n_matches = n_rows = 0
+    n_matches = n_rows = n_skipped = 0
     with open(out_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
         writer.writeheader()
         rows = conn.execute("SELECT match_id, match_gz, timeline_gz FROM matches")
         for match_id, mgz, tgz in rows:
             match = json.loads(gzip.decompress(mgz))
+            if patches and not any(
+                match["info"]["gameVersion"].startswith(p) for p in patches
+            ):
+                n_skipped += 1
+                continue
             timeline = json.loads(gzip.decompress(tgz))
             states = list(frame_states(match, timeline))
             if not all_frames:
@@ -132,4 +138,5 @@ def extract(out_path, all_frames=False):
             n_matches += 1
             if n_matches % 500 == 0:
                 print(f"  {n_matches} matches...")
-    print(f"{n_matches} matches -> {n_rows} states -> {out_path}")
+    skipped = f" ({n_skipped} skipped by patch filter)" if n_skipped else ""
+    print(f"{n_matches} matches -> {n_rows} states -> {out_path}{skipped}")

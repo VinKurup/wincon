@@ -7,8 +7,10 @@ services:
     restart: on-failure
     command:
       [
+        "-daemon",
         "-target", "20000",
         "-tiers", "EMERALD,DIAMOND",
-        "-pages", "2",
+        "-pages", "4",
+        "-cooldown-days", "5",
         "-db", "/app/data/corpus.db",
       ]

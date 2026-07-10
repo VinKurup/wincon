@@ -44,16 +44,29 @@ func OpenStore(path string) (*Store, error) {
 	return &Store{db}, nil
 }
 
-// MarkPlayer records a puuid; reports whether it was new (i.e. not yet crawled).
-func (s *Store) MarkPlayer(puuid string) (bool, error) {
-	res, err := s.db.Exec(
-		"INSERT OR IGNORE INTO players (puuid, crawled_at) VALUES (?, ?)",
-		puuid, time.Now().Unix())
+// PlayerDue marks a player visit; reports whether the player was due —
+// never seen before, or last crawled longer than cooldown ago. Due players
+// get their timestamp bumped so concurrent/subsequent visits skip them.
+func (s *Store) PlayerDue(puuid string, cooldown time.Duration) (bool, error) {
+	now := time.Now()
+	res, err := s.db.Exec(`
+INSERT INTO players (puuid, crawled_at) VALUES (?, ?)
+ON CONFLICT(puuid) DO UPDATE SET crawled_at = excluded.crawled_at
+WHERE players.crawled_at < ?`,
+		puuid, now.Unix(), now.Add(-cooldown).Unix())
 	if err != nil {
 		return false, err
 	}
 	n, err := res.RowsAffected()
 	return n > 0, err
+}
+
+// CountSince counts matches fetched after the cutoff (freshness window).
+func (s *Store) CountSince(cutoff int64) (int, error) {
+	var n int
+	err := s.db.QueryRow(
+		"SELECT COUNT(*) FROM matches WHERE fetched_at > ?", cutoff).Scan(&n)
+	return n, err
 }
 
 func (s *Store) HaveMatch(id string) (bool, error) {

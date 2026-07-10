@@ -22,6 +22,9 @@ def main():
     p_feat.add_argument(
         "--all-frames", action="store_true", help="every frame instead of 5-min sampling"
     )
+    p_feat.add_argument(
+        "--patches", help="comma-separated gameVersion prefixes to keep, e.g. 16.13,16.12"
+    )
 
     p_train = sub.add_parser("train", help="train the win-probability model")
     p_train.add_argument("--features", default="data/features.csv")
@@ -56,7 +59,8 @@ def main():
     elif args.command == "features":
         from .features import extract
 
-        extract(args.out, all_frames=args.all_frames)
+        patches = args.patches.split(",") if args.patches else None
+        extract(args.out, all_frames=args.all_frames, patches=patches)
 
 
 if __name__ == "__main__":

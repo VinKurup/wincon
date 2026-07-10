@@ -40,8 +40,12 @@ model are in progress.
       `go run ./crawler -target 20000 -tiers EMERALD,DIAMOND` from the repo root.
       Stores gzipped match+timeline JSON in `data/corpus.db`; safe to kill and
       rerun — SQLite state makes resume automatic.
-- [ ] Phase 3 — win-probability model + calibration report
-- [ ] Phase 4 — WPA per decision, recurring-pattern report
+- [x] Phase 3 — win-probability model + calibration report (`wincon train`:
+      XGBoost vs gold+time baseline, match-level split, ECE/reliability/phase
+      accuracy; 0.705 acc / 0.025 ECE on the first 7k-match corpus)
+- [x] Phase 3.5 — `wincon swings`: per-game win-prob curve from your team's
+      perspective; prints the biggest drops with that minute's events
+- [ ] Phase 4 — WPA per decision vs corpus alternatives, recurring-pattern report
 
 ## Setup
 

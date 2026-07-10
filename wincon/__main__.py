@@ -27,8 +27,17 @@ def main():
     p_train.add_argument("--features", default="data/features.csv")
     p_train.add_argument("--out", default="data/winprob.json")
 
+    p_swings = sub.add_parser("swings", help="biggest win-prob swings in your games")
+    p_swings.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
+    p_swings.add_argument("--last", type=int, default=10)
+    p_swings.add_argument("--model", default="data/winprob.json")
+
     args = parser.parse_args()
-    if args.command == "train":
+    if args.command == "swings":
+        from .swings import report
+
+        report(args.riot_id, args.last, args.model)
+    elif args.command == "train":
         from .model import train
 
         train(args.features, args.out)

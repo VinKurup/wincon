@@ -1,0 +1,14 @@
+services:
+  crawler:
+    build: .
+    env_file: .env # RIOT_API_KEY
+    volumes:
+      - ./data:/app/data
+    restart: on-failure
+    command:
+      [
+        "-target", "20000",
+        "-tiers", "EMERALD,DIAMOND",
+        "-pages", "2",
+        "-db", "/app/data/corpus.db",
+      ]

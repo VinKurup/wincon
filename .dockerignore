@@ -1,0 +1,6 @@
+data/
+.env
+.git/
+*.exe
+__pycache__/
+*.egg-info/

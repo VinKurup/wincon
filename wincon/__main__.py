@@ -23,8 +23,16 @@ def main():
         "--all-frames", action="store_true", help="every frame instead of 5-min sampling"
     )
 
+    p_train = sub.add_parser("train", help="train the win-probability model")
+    p_train.add_argument("--features", default="data/features.csv")
+    p_train.add_argument("--out", default="data/winprob.json")
+
     args = parser.parse_args()
-    if args.command == "pull":
+    if args.command == "train":
+        from .model import train
+
+        train(args.features, args.out)
+    elif args.command == "pull":
         from .pull import pull
 
         pull(args.riot_id, args.count)

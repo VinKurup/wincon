@@ -8,6 +8,13 @@ dependencies = [
     "python-dotenv>=1.0",
 ]
 
+[project.optional-dependencies]
+model = [
+    "pandas>=2.0",
+    "scikit-learn>=1.4",
+    "xgboost>=2.0",
+]
+
 [project.scripts]
 wincon = "wincon.__main__:main"
 

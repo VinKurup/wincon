@@ -35,8 +35,11 @@ Early development. Phase 1 (ingest + storage) is functional; the corpus crawler 
 model are in progress.
 
 - [x] Phase 1 — pull own match history + timelines into SQLite (`wincon pull`)
-- [ ] Phase 2 — corpus crawler for same-elo ranked matches (Go, built on
-      [gotaskqueue](https://github.com/VinKurup/gotaskqueue) for retries/backoff)
+- [x] Phase 2 — corpus crawler for same-elo ranked matches (Go, built on
+      [gotaskqueue](https://github.com/VinKurup/gotaskqueue) for retries/backoff/DLQ):
+      `go run ./crawler -target 20000 -tiers EMERALD,DIAMOND` from the repo root.
+      Stores gzipped match+timeline JSON in `data/corpus.db`; safe to kill and
+      rerun — SQLite state makes resume automatic.
 - [ ] Phase 3 — win-probability model + calibration report
 - [ ] Phase 4 — WPA per decision, recurring-pattern report
 

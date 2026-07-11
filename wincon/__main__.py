@@ -33,7 +33,7 @@ def main():
     p_swings = sub.add_parser("swings", help="biggest win-prob swings in your games")
     p_swings.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
     p_swings.add_argument("--last", type=int, default=10)
-    p_swings.add_argument("--model", default="data/winprob.json")
+    p_swings.add_argument("--model", default="data/winprob-1613.json")
     p_swings.add_argument(
         "--journal",
         nargs="?",

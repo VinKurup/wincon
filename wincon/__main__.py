@@ -34,12 +34,37 @@ def main():
     p_swings.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
     p_swings.add_argument("--last", type=int, default=10)
     p_swings.add_argument("--model", default="data/winprob.json")
+    p_swings.add_argument(
+        "--journal",
+        nargs="?",
+        const="docs/journal.md",
+        help="append new games to a markdown review journal (default: docs/journal.md)",
+    )
+
+    p_tax = sub.add_parser("tax", help="build the death-tax table from the corpus")
+    p_tax.add_argument("--model", default="data/winprob-1613.json")
+    p_tax.add_argument("--out", default="data/deathtax.json")
+    p_tax.add_argument("--patches", help="comma-separated gameVersion prefixes")
+
+    p_judge = sub.add_parser("judge", help="price your deaths against the corpus")
+    p_judge.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
+    p_judge.add_argument("--model", default="data/winprob-1613.json")
+    p_judge.add_argument("--tax", default="data/deathtax.json")
 
     args = parser.parse_args()
-    if args.command == "swings":
+    if args.command == "tax":
+        from .judge import build_tax
+
+        patches = args.patches.split(",") if args.patches else None
+        build_tax(args.model, args.out, patches=patches)
+    elif args.command == "judge":
+        from .judge import judge
+
+        judge(args.riot_id, args.model, args.tax)
+    elif args.command == "swings":
         from .swings import report
 
-        report(args.riot_id, args.last, args.model)
+        report(args.riot_id, args.last, args.model, journal=args.journal)
     elif args.command == "train":
         from .model import train
 

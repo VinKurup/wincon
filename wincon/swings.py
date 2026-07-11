@@ -6,8 +6,10 @@ from that minute — the moments worth actually rewatching.
 """
 
 import json
+import re
 from collections import Counter
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
 from xgboost import XGBClassifier
@@ -99,7 +101,61 @@ def analyze(match, timeline, puuid, model, top=3):
     }
 
 
-def report(riot_id, last, model_path):
+JOURNAL_HEADER = """\
+# Swing Review Journal
+
+Running log of win-probability swings flagged by `wincon swings`, newest games first.
+Fill in the **Review** line under each swing after watching the replay.
+"""
+
+
+def journal_section(mid, result):
+    """One game as a markdown section: heading, swing table, review stubs."""
+    outcome = "WIN" if result["win"] else "LOSS"
+    cols = ["Time", "Win %", "Drop", "Flagged events"]
+    rows = [
+        [
+            f"{s['minute']}:00",
+            f"{s['before']:.0%} → {s['after']:.0%}",
+            f"−{abs(s['delta']):.0%}",
+            s["note"],
+        ]
+        for s in result["worst"]
+    ]
+    widths = [max(len(r[i]) for r in [cols, *rows]) for i in range(len(cols))]
+
+    def line(cells):
+        return "| " + " | ".join(c.ljust(w) for c, w in zip(cells, widths)) + " |"
+
+    return "\n".join(
+        [
+            f"## {result['date']} — {result['champ']} — {outcome} (`{mid}`)",
+            "",
+            line(cols),
+            "|" + "|".join("-" * (w + 2) for w in widths) + "|",
+            *(line(r) for r in rows),
+            "",
+            *(f"- **{s['minute']}:00** — Review:" for s in result["worst"]),
+        ]
+    )
+
+
+def update_journal(path, entries):
+    """Insert sections for unseen games below the journal header, newest first."""
+    path = Path(path)
+    text = path.read_text(encoding="utf-8") if path.exists() else JOURNAL_HEADER
+    seen = set(re.findall(r"\(`([^`]+)`\)", text))
+    new = [journal_section(mid, r) for mid, r in entries if mid not in seen]
+    if not new:
+        return 0
+    parts = [p.strip("\n") for p in text.split("\n---\n")]
+    parts[1:1] = new
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n\n---\n\n".join(parts) + "\n", encoding="utf-8")
+    return len(new)
+
+
+def report(riot_id, last, model_path, journal=None):
     conn = db.connect()
     puuid = db.get_puuid(conn, riot_id)
     if puuid is None:
@@ -116,6 +172,7 @@ def report(riot_id, last, model_path):
         reverse=True,
     )[:last]
 
+    entries = []
     for match in matches:
         mid = match["metadata"]["matchId"]
         row = conn.execute(
@@ -126,6 +183,7 @@ def report(riot_id, last, model_path):
         result = analyze(match, json.loads(row[0]), puuid, model)
         if result is None:
             continue
+        entries.append((mid, result))
         outcome = "WIN " if result["win"] else "LOSS"
         print(f"\n{mid}  {result['date']}  {result['champ']:<12} {outcome}")
         for s in result["worst"]:
@@ -133,3 +191,7 @@ def report(riot_id, last, model_path):
                 f"  {s['minute']:>3}:00  {s['before']:>4.0%} -> {s['after']:>4.0%} "
                 f"({s['delta']:+.0%})  {s['note']}"
             )
+
+    if journal:
+        added = update_journal(journal, entries)
+        print(f"\njournal: {added} new game(s) added to {journal}")

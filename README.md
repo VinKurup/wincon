@@ -45,7 +45,12 @@ model are in progress.
       accuracy; 0.705 acc / 0.025 ECE on the first 7k-match corpus)
 - [x] Phase 3.5 — `wincon swings`: per-game win-prob curve from your team's
       perspective; prints the biggest drops with that minute's events
-- [ ] Phase 4 — WPA per decision vs corpus alternatives, recurring-pattern report
+- [x] Phase 4a — death tax: `wincon tax` learns the marginal WP cost of a death
+      per game-state bucket (phase x gold state x objective-pending) from the
+      corpus; `wincon judge` prices your deaths with it and compares your
+      per-situation death rate to the corpus baseline
+- [ ] Phase 4b — more graders (recall timing, objective presence), death-quality
+      splits (solo vs traded), recurring-pattern report
 
 ## Setup
 

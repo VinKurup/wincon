@@ -5,6 +5,216 @@ Fill in the **Review** line under each swing after watching the replay.
 
 ---
 
+## 2026-07-14 — Syndra — WIN (`NA1_5601457684`)
+
+| Time | Win %     | Drop | Flagged events       |
+|------|-----------|------|----------------------|
+| 6:00 | 57% → 42% | −15% | kills 0-2            |
+| 7:00 | 42% → 30% | −12% | kills 1-3 (you died) |
+| 8:00 | 30% → 25% | −5%  | kills 1-2 (you died) |
+
+- **6:00** — Review:
+- **7:00** — Review:
+- **8:00** — Review:
+
+---
+
+## 2026-07-14 — Xayah — WIN (`NA1_5601327442`)
+
+| Time  | Win %     | Drop | Flagged events |
+|-------|-----------|------|----------------|
+| 12:00 | 67% → 55% | −12% | kills 3-3      |
+| 15:00 | 56% → 39% | −16% | kills 1-1      |
+| 26:00 | 76% → 67% | −9%  | kills 1-1      |
+
+- **12:00** — Review:
+- **15:00** — Review:
+- **26:00** — Review:
+
+---
+
+## 2026-07-14 — Ezreal — LOSS (`NA1_5601274157`)
+
+| Time  | Win %     | Drop | Flagged events                       |
+|-------|-----------|------|--------------------------------------|
+| 26:00 | 37% → 22% | −15% | kills 0-2, lost tower, took tower    |
+| 31:00 | 16% → 5%  | −11% | kills 0-1, lost tower x3, lost inhib |
+| 36:00 | 39% → 19% | −21% | lost baron                           |
+
+- **26:00** — Review:
+- **31:00** — Review:
+- **36:00** — Review:
+
+---
+
+## 2026-07-14 — Karma — LOSS (`NA1_5601251568`)
+
+| Time  | Win %     | Drop | Flagged events                                   |
+|-------|-----------|------|--------------------------------------------------|
+| 14:00 | 76% → 60% | −17% | kills 0-2 (you died)                             |
+| 16:00 | 58% → 43% | −15% | kills 1-3 (you died), lost tower, lost herald    |
+| 26:00 | 54% → 26% | −29% | kills 1-4 (you died), lost dragon, lost tower x3 |
+
+- **14:00** — Review:
+- **16:00** — Review:
+- **26:00** — Review:
+
+---
+
+## 2026-07-14 — Sivir — WIN (`NA1_5601224423`)
+
+| Time  | Win %     | Drop | Flagged events        |
+|-------|-----------|------|-----------------------|
+| 4:00  | 62% → 56% | −6%  | no marked events      |
+| 18:00 | 82% → 78% | −5%  | kills 0-1             |
+| 21:00 | 85% → 79% | −6%  | kills 1-0, took tower |
+
+- **4:00** — Review:
+- **18:00** — Review:
+- **21:00** — Review:
+
+---
+
+## 2026-07-14 — Zeri — WIN (`NA1_5601001565`)
+
+| Time  | Win %     | Drop | Flagged events          |
+|-------|-----------|------|-------------------------|
+| 15:00 | 83% → 70% | −14% | kills 0-2               |
+| 24:00 | 86% → 75% | −10% | lost baron, took dragon |
+| 25:00 | 75% → 67% | −8%  | kills 1-2               |
+
+- **15:00** — Review:
+- **24:00** — Review:
+- **25:00** — Review:
+
+---
+
+## 2026-07-13 — Ezreal — LOSS (`NA1_5600993326`)
+
+| Time | Win %     | Drop | Flagged events |
+|------|-----------|------|----------------|
+| 4:00 | 51% → 36% | −15% | kills 0-3      |
+| 5:00 | 36% → 23% | −12% | kills 0-2      |
+| 6:00 | 23% → 22% | −1%  | kills 1-0      |
+
+- **4:00** — Review:
+- **5:00** — Review:
+- **6:00** — Review:
+
+---
+
+## 2026-07-13 — Zeri — WIN (`NA1_5600785106`)
+
+| Time  | Win %     | Drop | Flagged events                   |
+|-------|-----------|------|----------------------------------|
+| 15:00 | 46% → 32% | −13% | kills 0-1                        |
+| 19:00 | 56% → 38% | −19% | lost dragon                      |
+| 23:00 | 55% → 21% | −35% | kills 1-5 (you died), lost baron |
+
+- **15:00** — Review:
+- **19:00** — Review:
+- **23:00** — Review:
+
+---
+
+## 2026-07-12 — Lucian — WIN (`NA1_5599996569`)
+
+| Time  | Win %     | Drop | Flagged events       |
+|-------|-----------|------|----------------------|
+| 13:00 | 61% → 48% | −13% | kills 1-3 (you died) |
+| 16:00 | 50% → 36% | −15% | kills 0-4 (you died) |
+| 28:00 | 62% → 49% | −12% | kills 1-3 (you died) |
+
+- **13:00** — Review:
+- **16:00** — Review:
+- **28:00** — Review:
+
+---
+
+## 2026-07-12 — Xayah — WIN (`NA1_5599964545`)
+
+| Time  | Win %     | Drop | Flagged events       |
+|-------|-----------|------|----------------------|
+| 3:00  | 52% → 41% | −11% | kills 0-1            |
+| 4:00  | 41% → 30% | −10% | kills 1-3 (you died) |
+| 25:00 | 90% → 64% | −26% | kills 3-5 (you died) |
+
+- **3:00** — Review: Unclear whose death this was. 4 team members died between 2:41 - 3:23 in game time.
+- **4:00** — Review: Bad death, followed up on support engaging on a big wave after I just came back with cull on good reset. Actual time: 3:23
+- **25:00** — Review: Fight was over, bad death chasing damage. I was out of the fight so early, I could have just recalled and walked back to the fight. Actual in-game time: 24:28
+
+---
+
+## 2026-07-11 — Zeri — WIN (`NA1_5599354870`)
+
+| Time  | Win %     | Drop | Flagged events                    |
+|-------|-----------|------|-----------------------------------|
+| 4:00  | 57% → 33% | −24% | kills 0-1                         |
+| 12:00 | 34% → 22% | −12% | kills 0-1                         |
+| 16:00 | 36% → 24% | −12% | kills 1-3 (you died), lost dragon |
+
+- **4:00** — Review: I am almost about to crash wave and decided to flash auto him under turret, without thinking about his summoner spells (i.e. having barrier). Actual time: 4:04
+- **12:00** — Review: Unclear who's death. My team's Ryze died at 11:23, then ,y team's Locke got kill at 12:18
+- **16:00** — Review: Dragon died before I died. We took the fight after the drag was taken. Dragon taken at 15:10, then we took a 2v3 and I traded 1 for 1, but Senna and Ryze got caught after.
+
+---
+
+## 2026-07-11 — Ziggs — LOSS (`NA1_5599337761`)
+
+| Time  | Win %     | Drop | Flagged events                   |
+|-------|-----------|------|----------------------------------|
+| 6:00  | 43% → 33% | −10% | kills 1-2                        |
+| 12:00 | 25% → 12% | −13% | no marked events                 |
+| 13:00 | 12% → 6%  | −7%  | kills 0-2 (you died), lost tower |
+
+- **6:00** — Review:
+- **12:00** — Review:
+- **13:00** — Review:
+
+---
+
+## 2026-07-11 — Senna — WIN (`NA1_5599319927`)
+
+| Time | Win %     | Drop | Flagged events |
+|------|-----------|------|----------------|
+| 2:00 | 49% → 39% | −11% | kills 1-3      |
+| 6:00 | 49% → 40% | −9%  | kills 0-1      |
+| 9:00 | 56% → 51% | −5%  | kills 1-2      |
+
+- **2:00** — Review:
+- **6:00** — Review:
+- **9:00** — Review:
+
+---
+
+## 2026-07-11 — Orianna — LOSS (`NA1_5599296716`)
+
+| Time | Win %     | Drop | Flagged events         |
+|------|-----------|------|------------------------|
+| 1:00 | 50% → 42% | −8%  | kills 0-1 (you died)   |
+| 4:00 | 39% → 30% | −8%  | kills 1-3              |
+| 8:00 | 26% → 17% | −9%  | kills 0-2, lost dragon |
+
+- **1:00** — Review: Terrible timing to go ward. Just listened to my jungler's request to ping without brain, and I stood in open area where enemy jungler had vision of me the whole time to plan his move, and I didn't barrier when he flashed under turret. 
+- **4:00** — Review:
+- **8:00** — Review:
+
+---
+
+## 2026-07-11 — Senna — WIN (`NA1_5599262364`)
+
+| Time  | Win %     | Drop | Flagged events         |
+|-------|-----------|------|------------------------|
+| 7:00  | 53% → 41% | −12% | lost dragon            |
+| 19:00 | 39% → 27% | −12% | kills 1-1, lost dragon |
+| 30:00 | 52% → 33% | −19% | kills 4-1, lost dragon |
+
+- **7:00** — Review:
+- **19:00** — Review:
+- **30:00** — Review:
+
+---
+
 ## 2026-07-10 — Sett — LOSS (`NA1_5598720521`)
 
 | Time  | Win %     | Drop | Flagged events                                    |

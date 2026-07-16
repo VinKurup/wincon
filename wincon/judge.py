@@ -1,29 +1,32 @@
-"""Phase 4: price deaths AND kills against the corpus.
+"""Phase 4: price deaths AND kills against the corpus, conditioned on role.
 
 `wincon tax` builds the price table from the corpus. Each team-minute is
-labeled with how many deaths the team suffered and how many kills it scored,
-then bucketed by game state (phase x gold state x objective-pending). Against
-the quiet-minute baseline (0 deaths, 0 kills), three marginal prices fall out:
+labeled with the deaths the team suffered and the kills it scored, then
+bucketed by game state (phase x gold state x objective-pending). Against the
+quiet-minute baseline (0 deaths, 0 kills), three marginal prices fall out:
 
   tax    — WP change in a (1 death, 0 kill) minute vs quiet
   credit — WP change in a (0 death, 1 kill) minute vs quiet
   trade  — WP change in a (1 death, 1 kill) minute vs quiet
 
-learned from thousands of strangers' games, independent of any single outcome.
+Tax and credit are additionally split by teamPosition (whose death / whose
+kill), because an ADC death does not cost what a support death costs. Thin
+role cells fall back to the role-agnostic price, then to coarser state
+marginals.
 
 `wincon judge` prices your own games with that table into a net ledger: your
-deaths cost the tax, your kills and assists earn a share of the credit (split
-evenly among killer + assisters so a team kill is never double-counted), and
-your per-situation death/participation rates are compared to the corpus.
+deaths cost your role's tax, your kills and assists earn a share of the
+killer's-role credit (split evenly among killer + assisters so a team kill is
+never double-counted), and your per-situation rates are compared to what the
+corpus expects of a player in YOUR role in that situation.
 
-`wincon prices` just prints the table — what one death, one kill, or a
-1-for-1 trade is actually worth in each game state.
+`wincon prices [--role BOTTOM]` prints the table.
 """
 
 import gzip
 import json
 import sqlite3
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import orjson
 import pandas as pd
@@ -42,6 +45,7 @@ MIN_MINUTES_PER_CELL = 50
 PRICED = (("tax", (1, 0)), ("credit", (0, 1)), ("trade", (1, 1)))
 
 GOLD_BUCKETS = ["3k+ behind", "1-3k behind", "even", "1-3k ahead", "3k+ ahead"]
+ROLES = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
 
 
 def gold_bucket(diff):
@@ -68,9 +72,23 @@ def transition_pre_obj(t_prev, t_cur, spawns):
     )
 
 
+def role_map(match):
+    """participantId -> teamPosition ("" when Riot didn't assign one)."""
+    return {
+        p["participantId"]: p.get("teamPosition", "")
+        for p in match["info"]["participants"]
+    }
+
+
 def match_transitions(match, timeline, model):
-    """Yield per-team transition rows: (bucket, deaths, kills, wp_delta, ts)."""
+    """Yield per-team-minute rows: (bucket, death_roles, kill_events, delta, ts).
+
+    death_roles: victim teamPosition per death the team suffered that minute.
+    kill_events: (killer_role, participant_roles) per kill the team scored,
+    participant_roles covering killer + assisters for share accounting.
+    """
     teams = team_of(match)
+    roles = role_map(match)
     states = list(frame_states(match, timeline))
     if len(states) < 6:
         return
@@ -81,16 +99,23 @@ def match_transitions(match, timeline, model):
     for i in range(1, len(states)):
         t_prev, t_cur = frames[i - 1]["timestamp"], frames[i]["timestamp"]
         pre_obj = transition_pre_obj(t_prev, t_cur, spawns)
-        deaths = {100: 0, 200: 0}
-        kills = {100: 0, 200: 0}
+        deaths = {100: [], 200: []}
+        kills = {100: [], 200: []}
         for event in frames[i]["events"]:
-            if event["type"] == "CHAMPION_KILL":
-                team = teams.get(event.get("victimId"))
-                if team:
-                    deaths[team] += 1
-                killer_team = teams.get(event.get("killerId"))
-                if killer_team:
-                    kills[killer_team] += 1
+            if event["type"] != "CHAMPION_KILL":
+                continue
+            victim = event.get("victimId")
+            if victim in teams:
+                deaths[teams[victim]].append(roles.get(victim, ""))
+            killer = event.get("killerId")
+            if killer in teams:
+                helpers = event.get("assistingParticipantIds", [])
+                kills[teams[killer]].append(
+                    (
+                        roles.get(killer, ""),
+                        [roles.get(pid, "") for pid in (killer, *helpers)],
+                    )
+                )
         delta_blue = float(p_blue[i] - p_blue[i - 1])
         for team, sign in ((100, 1), (200, -1)):
             yield (
@@ -109,8 +134,14 @@ def build_tax(model_path, out_path, patches=None):
 
     # acc[bucket][(deaths, kills)] = [sum of wp deltas, minutes]; counts cap at 2.
     acc = defaultdict(lambda: defaultdict(lambda: [0.0, 0]))
+    # role_acc[bucket][("tax"|"credit", role)] = [sum, minutes] for the pure
+    # single-event minutes attributable to one role.
+    role_acc = defaultdict(lambda: defaultdict(lambda: [0.0, 0]))
     deaths_total = defaultdict(int)
     kills_total = defaultdict(int)
+    role_deaths = defaultdict(lambda: defaultdict(int))
+    role_shares = defaultdict(lambda: defaultdict(float))
+
     n_matches = 0
     for mgz, tgz in conn.execute("SELECT match_gz, timeline_gz FROM matches"):
         match = orjson.loads(gzip.decompress(mgz))
@@ -119,18 +150,37 @@ def build_tax(model_path, out_path, patches=None):
         ):
             continue
         timeline = orjson.loads(gzip.decompress(tgz))
-        for key, deaths, kills, delta, _ in match_transitions(match, timeline, model):
-            slot = acc[key][(min(deaths, 2), min(kills, 2))]
+        for key, death_roles, kill_events, delta, _ in match_transitions(
+            match, timeline, model
+        ):
+            d, k = len(death_roles), len(kill_events)
+            slot = acc[key][(min(d, 2), min(k, 2))]
             slot[0] += delta
             slot[1] += 1
-            deaths_total[key] += deaths
-            kills_total[key] += kills
+            deaths_total[key] += d
+            kills_total[key] += k
+            for r in death_roles:
+                if r:
+                    role_deaths[key][r] += 1
+            for _, participants in kill_events:
+                share = 1.0 / len(participants)
+                for r in participants:
+                    if r:
+                        role_shares[key][r] += share
+            if (d, k) == (1, 0) and death_roles[0]:
+                slot = role_acc[key][("tax", death_roles[0])]
+                slot[0] += delta
+                slot[1] += 1
+            elif (d, k) == (0, 1) and kill_events[0][0]:
+                slot = role_acc[key][("credit", kill_events[0][0])]
+                slot[0] += delta
+                slot[1] += 1
         n_matches += 1
         if n_matches % 1000 == 0:
             print(f"  {n_matches} matches...")
 
-    def summarize(groups, dtotals, ktotals):
-        """Collapse {(deaths, kills): [sum, n]} accumulators into a price entry."""
+    def summarize(groups, rgroups, dtotals, ktotals, rdeaths, rshares):
+        """Collapse the accumulators into price entries."""
         out = {}
         for key, slots in groups.items():
             s0, n0 = slots[(0, 0)]
@@ -149,28 +199,55 @@ def build_tax(model_path, out_path, patches=None):
                 if n >= MIN_MINUTES_PER_CELL:
                     entry[name] = (s / n) - base
                     entry[f"n_{name}_minutes"] = n
-            if any(name in entry for name, _ in PRICED):
+            roles = {}
+            for r in ROLES:
+                rentry = {}
+                for name in ("tax", "credit"):
+                    s, n = rgroups[key].get((name, r), (0.0, 0))
+                    if n >= MIN_MINUTES_PER_CELL:
+                        rentry[name] = (s / n) - base
+                        rentry[f"n_{name}_minutes"] = n
+                if rentry:
+                    # per that-role-slot per-minute (one player per role per team)
+                    rentry["death_rate"] = rdeaths[key].get(r, 0) / minutes
+                    rentry["share_rate"] = rshares[key].get(r, 0.0) / minutes
+                    roles[r] = rentry
+            if roles:
+                entry["roles"] = roles
+            if roles or any(name in entry for name, _ in PRICED):
                 out[key] = entry
         return out
 
     # Marginal fallbacks for thin buckets: phase|gold, then phase alone.
     def marginal(reduce_key):
-        groups = defaultdict(lambda: defaultdict(lambda: [0.0, 0]))
-        dtotals = defaultdict(int)
-        ktotals = defaultdict(int)
-        for key, slots in acc.items():
+        g = defaultdict(lambda: defaultdict(lambda: [0.0, 0]))
+        rg = defaultdict(lambda: defaultdict(lambda: [0.0, 0]))
+        dt = defaultdict(int)
+        kt = defaultdict(int)
+        rd = defaultdict(lambda: defaultdict(int))
+        rs = defaultdict(lambda: defaultdict(float))
+        for key in acc:
             rkey = reduce_key(key)
-            dtotals[rkey] += deaths_total[key]
-            ktotals[rkey] += kills_total[key]
-            for cell, (s, n) in slots.items():
-                groups[rkey][cell][0] += s
-                groups[rkey][cell][1] += n
-        return summarize(groups, dtotals, ktotals)
+            dt[rkey] += deaths_total[key]
+            kt[rkey] += kills_total[key]
+            for cell, (s, n) in acc[key].items():
+                g[rkey][cell][0] += s
+                g[rkey][cell][1] += n
+            for cell, (s, n) in role_acc[key].items():
+                rg[rkey][cell][0] += s
+                rg[rkey][cell][1] += n
+            for r, n in role_deaths[key].items():
+                rd[rkey][r] += n
+            for r, v in role_shares[key].items():
+                rs[rkey][r] += v
+        return summarize(g, rg, dt, kt, rd, rs)
 
     artifact = {
         "model": str(model_path),
         "matches": n_matches,
-        "full": summarize(acc, deaths_total, kills_total),
+        "full": summarize(
+            acc, role_acc, deaths_total, kills_total, role_deaths, role_shares
+        ),
         "phase_gold": marginal(lambda k: "|".join(k.split("|")[:2])),
         "phase": marginal(lambda k: k.split("|")[0]),
     }
@@ -182,18 +259,45 @@ def build_tax(model_path, out_path, patches=None):
     )
 
 
-def lookup(tax, key, component="tax"):
-    """Full bucket, else phase|gold marginal, else phase-level — first level
-    that actually priced the requested component."""
-    for level, k in (
+def _levels(key):
+    return (
         ("full", key),
         ("phase_gold", "|".join(key.split("|")[:2])),
         ("phase", key.split("|")[0]),
-    ):
+    )
+
+
+def lookup(tax, key, component="tax", role=None):
+    """Most specific price available: role-specific across state levels first,
+    then role-agnostic, full bucket before marginals at each step."""
+    if role:
+        for level, k in _levels(key):
+            sub = tax[level].get(k, {}).get("roles", {}).get(role)
+            if sub and component in sub:
+                return sub
+    for level, k in _levels(key):
         entry = tax[level].get(k)
         if entry and component in entry:
             return entry
     return None
+
+
+def corpus_rate(tax, key, kind, role=None):
+    """Expected per-minute rate ("death" or "share") for a player of `role`.
+
+    Role rates are per role-slot minute; the team-level fallbacks
+    (death_rate / kill_rate) are per player-minute — the same basis."""
+    for level, k in _levels(key):
+        entry = tax[level].get(k)
+        if not entry:
+            continue
+        sub = entry.get("roles", {}).get(role, {})
+        if f"{kind}_rate" in sub:
+            return sub[f"{kind}_rate"]
+        team_field = "death_rate" if kind == "death" else "kill_rate"
+        if team_field in entry:
+            return entry[team_field]
+    return 0.0
 
 
 def judge(riot_id, model_path, tax_path):
@@ -206,9 +310,18 @@ def judge(riot_id, model_path, tax_path):
         tax = json.load(f)
 
     per_bucket = defaultdict(
-        lambda: {"deaths": 0, "shares": 0.0, "donated": 0.0, "earned": 0.0, "minutes": 0}
+        lambda: {
+            "deaths": 0,
+            "exp_deaths": 0.0,
+            "shares": 0.0,
+            "exp_shares": 0.0,
+            "donated": 0.0,
+            "earned": 0.0,
+            "minutes": 0,
+        }
     )
     totals = {True: [0.0, 0.0, 0], False: [0.0, 0.0, 0]}  # win -> [donated, earned, games]
+    my_roles = Counter()
 
     n_games = 0
     for match in db.iter_matches(conn):
@@ -223,9 +336,11 @@ def judge(riot_id, model_path, tax_path):
         ).fetchone()
         if row is None:
             continue
-        timeline = json.loads(row[0])
+        timeline = orjson.loads(row[0])
         my_id = me["participantId"]
+        my_role = me.get("teamPosition", "")
         sign = 1 if me["teamId"] == 100 else -1
+        roles = role_map(match)
 
         states = list(frame_states(match, timeline))
         if len(states) < 6:
@@ -233,6 +348,7 @@ def judge(riot_id, model_path, tax_path):
         frames = timeline["info"]["frames"]
         spawns = objective_spawns(timeline)
         n_games += 1
+        my_roles[my_role or "?"] += 1
         donated = earned = 0.0
         for i in range(1, len(states)):
             t_prev, t_cur = frames[i - 1]["timestamp"], frames[i]["timestamp"]
@@ -243,8 +359,9 @@ def judge(riot_id, model_path, tax_path):
             )
             agg = per_bucket[key]
             agg["minutes"] += 1
+            agg["exp_deaths"] += corpus_rate(tax, key, "death", my_role)
+            agg["exp_shares"] += corpus_rate(tax, key, "share", my_role)
             my_deaths = 0
-            my_share = 0.0
             for e in frames[i]["events"]:
                 if e["type"] != "CHAMPION_KILL":
                     continue
@@ -252,26 +369,26 @@ def judge(riot_id, model_path, tax_path):
                     my_deaths += 1
                 helpers = e.get("assistingParticipantIds", [])
                 if e.get("killerId") == my_id or my_id in helpers:
-                    my_share += 1.0 / (1 + len(helpers))
+                    share = 1.0 / (1 + len(helpers))
+                    entry = lookup(tax, key, "credit", roles.get(e.get("killerId"), ""))
+                    if entry:
+                        gain = entry["credit"] * share
+                        agg["shares"] += share
+                        agg["earned"] += gain
+                        earned += gain
             if my_deaths:
-                entry = lookup(tax, key, "tax")
+                entry = lookup(tax, key, "tax", my_role)
                 if entry:
                     cost = entry["tax"] * my_deaths
                     agg["deaths"] += my_deaths
                     agg["donated"] += cost
                     donated += cost
-            if my_share:
-                entry = lookup(tax, key, "credit")
-                if entry:
-                    gain = entry["credit"] * my_share
-                    agg["shares"] += my_share
-                    agg["earned"] += gain
-                    earned += gain
         totals[me["win"]][0] += donated
         totals[me["win"]][1] += earned
         totals[me["win"]][2] += 1
 
-    print(f"net win-probability ledger for {riot_id} across {n_games} games")
+    role_str = ", ".join(f"{r} {n}" for r, n in my_roles.most_common())
+    print(f"net win-probability ledger for {riot_id} across {n_games} games ({role_str})")
     print(f"(corpus: {tax['matches']} matches, model {tax['model']})\n")
     for win, label in ((True, "wins"), (False, "losses")):
         don, earn, games = totals[win]
@@ -283,37 +400,37 @@ def judge(riot_id, model_path, tax_path):
                 f"({net / games * 100:+.1f}/game)"
             )
 
-    print("\nwhere you donate the most (vs corpus death rate in that situation):")
+    print("\nwhere you donate the most (rate vs corpus players in your role):")
     for key, agg in sorted(per_bucket.items(), key=lambda kv: kv[1]["donated"])[:8]:
         if agg["deaths"] == 0:
             continue
-        entry = lookup(tax, key, "tax")
-        your_rate = agg["deaths"] / agg["minutes"] if agg["minutes"] else 0
-        ratio = your_rate / entry["death_rate"] if entry and entry["death_rate"] else 0
+        ratio = agg["deaths"] / agg["exp_deaths"] if agg["exp_deaths"] else 0
         print(
             f"  {key.replace('|', ', '):<34} {agg['deaths']:>4} deaths  "
             f"{agg['donated'] * 100:+7.1f} WP  your rate {ratio:>4.1f}x corpus"
         )
 
-    print("\nwhere you earn the most (vs corpus kill participation in that situation):")
-    ranked = sorted(per_bucket.items(), key=lambda kv: -kv[1]["earned"])[:8]
-    for key, agg in ranked:
+    print("\nwhere you earn the most (kill participation vs corpus in your role):")
+    for key, agg in sorted(per_bucket.items(), key=lambda kv: -kv[1]["earned"])[:8]:
         if agg["shares"] == 0:
             continue
-        entry = lookup(tax, key, "credit")
-        your_rate = agg["shares"] / agg["minutes"] if agg["minutes"] else 0
-        ratio = your_rate / entry["kill_rate"] if entry and entry["kill_rate"] else 0
+        ratio = agg["shares"] / agg["exp_shares"] if agg["exp_shares"] else 0
         print(
             f"  {key.replace('|', ', '):<34} {agg['shares']:>4.1f} shares  "
             f"{agg['earned'] * 100:+7.1f} WP  your rate {ratio:>4.1f}x corpus"
         )
 
 
-def prices(tax_path):
+def prices(tax_path, role=None):
     """Print the corpus price list: WP value of one death / kill / 1-for-1 trade."""
     with open(tax_path) as f:
         tax = json.load(f)
-    print(f"corpus prices from {tax['matches']} matches (vs a quiet minute)\n")
+    if role:
+        role = role.upper()
+        if role not in ROLES:
+            raise SystemExit(f"unknown role {role}; one of {', '.join(ROLES)}")
+    scope = f", {role} deaths/kills" if role else ""
+    print(f"corpus prices from {tax['matches']} matches (vs a quiet minute{scope})\n")
     print(f"  {'state':<28} {'death':>7} {'kill':>7} {'1-for-1':>8}")
     for ph in ("early", "mid", "late"):
         for gold in GOLD_BUCKETS:
@@ -322,10 +439,13 @@ def prices(tax_path):
                 entry = tax["full"].get(key)
                 if not entry:
                     continue
+                source = entry.get("roles", {}).get(role, {}) if role else entry
                 cells = [
-                    f"{entry[name] * 100:+.1f}%" if name in entry else "--"
-                    for name, _ in PRICED
+                    f"{source[name] * 100:+.1f}%" if name in source else "--"
+                    for name in ("tax", "credit")
                 ]
+                # trades stay team-level: too thin to split by role
+                cells.append(f"{entry['trade'] * 100:+.1f}%" if "trade" in entry else "--")
                 print(
                     f"  {key.replace('|', ', '):<28} "
                     f"{cells[0]:>7} {cells[1]:>7} {cells[2]:>8}"

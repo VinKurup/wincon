@@ -53,6 +53,7 @@ def main():
 
     p_prices = sub.add_parser("prices", help="print the corpus price list (death/kill/trade per state)")
     p_prices.add_argument("--tax", default="data/deathtax-current.json")
+    p_prices.add_argument("--role", help="role-specific prices: TOP/JUNGLE/MIDDLE/BOTTOM/UTILITY")
 
     p_retrain = sub.add_parser(
         "retrain",
@@ -78,7 +79,7 @@ def main():
     elif args.command == "prices":
         from .judge import prices
 
-        prices(args.tax)
+        prices(args.tax, role=args.role)
     elif args.command == "retrain":
         from .retrain import retrain
 

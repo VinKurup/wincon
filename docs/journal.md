@@ -5,6 +5,188 @@ Fill in the **Review** line under each swing after watching the replay.
 
 ---
 
+## 2026-07-16 — Morgana — WIN (`NA1_5602579953`)
+
+| Time  | Win %     | Drop | Flagged events                    |
+|-------|-----------|------|-----------------------------------|
+| 8:00  | 53% → 44% | −9%  | no marked events                  |
+| 10:00 | 55% → 29% | −26% | kills 0-3 (you died)              |
+| 12:00 | 35% → 24% | −12% | kills 0-2 (you died), lost dragon |
+
+- **8:00** — Review:
+- **10:00** — Review:
+- **12:00** — Review:
+
+---
+
+## 2026-07-16 — Jax — LOSS (`NA1_5602568529`)
+
+| Time  | Win %     | Drop | Flagged events                      |
+|-------|-----------|------|-------------------------------------|
+| 3:00  | 67% → 53% | −14% | no marked events                    |
+| 17:00 | 65% → 50% | −15% | took tower, lost tower, lost herald |
+| 19:00 | 54% → 32% | −22% | kills 0-3 (you died), lost dragon   |
+
+- **3:00** — Review:
+- **17:00** — Review:
+- **19:00** — Review:
+
+---
+
+## 2026-07-16 — Ashe — LOSS (`NA1_5602559362`)
+
+| Time  | Win %     | Drop | Flagged events                      |
+|-------|-----------|------|-------------------------------------|
+| 14:00 | 48% → 26% | −22% | kills 0-3 (you died)                |
+| 17:00 | 16% → 5%  | −11% | kills 1-2 (you died), lost tower x2 |
+| 28:00 | 26% → 8%  | −17% | kills 1-5 (you died)                |
+
+- **14:00** — Review:
+- **17:00** — Review:
+- **28:00** — Review:
+
+---
+
+## 2026-07-16 — Vayne — WIN (`NA1_5602553114`)
+
+| Time  | Win %     | Drop | Flagged events         |
+|-------|-----------|------|------------------------|
+| 3:00  | 50% → 42% | −8%  | no marked events       |
+| 7:00  | 76% → 66% | −10% | kills 1-2              |
+| 11:00 | 81% → 80% | −1%  | kills 2-1, lost dragon |
+
+- **3:00** — Review:
+- **7:00** — Review:
+- **11:00** — Review:
+
+---
+
+## 2026-07-16 — Xayah — LOSS (`NA1_5602533724`)
+
+| Time  | Win %     | Drop | Flagged events                                   |
+|-------|-----------|------|--------------------------------------------------|
+| 21:00 | 74% → 54% | −20% | kills 1-3 (you died), lost tower                 |
+| 27:00 | 72% → 53% | −19% | kills 1-4 (you died), lost tower x2              |
+| 31:00 | 42% → 19% | −23% | kills 0-1, took tower, lost inhib x2, lost tower |
+
+- **21:00** — Review:
+- **27:00** — Review:
+- **31:00** — Review:
+
+---
+
+## 2026-07-16 — Jinx — WIN (`NA1_5602517125`)
+
+| Time  | Win %     | Drop | Flagged events                     |
+|-------|-----------|------|------------------------------------|
+| 17:00 | 85% → 77% | −7%  | kills 1-3                          |
+| 18:00 | 77% → 71% | −6%  | kills 0-1, lost tower, took dragon |
+| 26:00 | 93% → 86% | −7%  | kills 0-1                          |
+
+- **17:00** — Review:
+- **18:00** — Review:
+- **26:00** — Review:
+
+---
+
+## 2026-07-16 — Jhin — LOSS (`NA1_5602488748`)
+
+| Time  | Win %     | Drop | Flagged events           |
+|-------|-----------|------|--------------------------|
+| 11:00 | 49% → 33% | −16% | kills 0-2 (you died)     |
+| 17:00 | 34% → 19% | −15% | kills 0-3, lost tower x2 |
+| 32:00 | 33% → 17% | −16% | kills 0-2, lost tower    |
+
+- **11:00** — Review:
+- **17:00** — Review:
+- **32:00** — Review:
+
+---
+
+## 2026-07-16 — Yunara — WIN (`NA1_5602465553`)
+
+| Time | Win %     | Drop | Flagged events                    |
+|------|-----------|------|-----------------------------------|
+| 3:00 | 53% → 46% | −7%  | kills 0-2                         |
+| 5:00 | 51% → 41% | −10% | kills 0-1                         |
+| 6:00 | 41% → 29% | −12% | kills 1-2 (you died), lost dragon |
+
+- **3:00** — Review:
+- **5:00** — Review:
+- **6:00** — Review:
+
+---
+
+## 2026-07-15 — Mel — LOSS (`NA1_5602132995`)
+
+| Time  | Win %     | Drop | Flagged events                                            |
+|-------|-----------|------|-----------------------------------------------------------|
+| 16:00 | 73% → 57% | −16% | kills 1-3 (you died), lost tower                          |
+| 27:00 | 58% → 29% | −28% | kills 0-5 (you died)                                      |
+| 29:00 | 25% → 3%  | −22% | kills 0-4 (you died), lost inhib, lost dragon, lost tower |
+
+- **16:00** — Review:
+- **27:00** — Review:
+- **29:00** — Review:
+
+---
+
+## 2026-07-15 — Ezreal — LOSS (`NA1_5602115621`)
+
+| Time  | Win %     | Drop | Flagged events                   |
+|-------|-----------|------|----------------------------------|
+| 8:00  | 73% → 57% | −16% | kills 1-3                        |
+| 11:00 | 64% → 39% | −25% | kills 0-4 (you died)             |
+| 28:00 | 56% → 19% | −38% | kills 0-4 (you died), lost tower |
+
+- **8:00** — Review:
+- **11:00** — Review:
+- **28:00** — Review:
+
+---
+
+## 2026-07-15 — MissFortune — WIN (`NA1_5602101230`)
+
+| Time  | Win %     | Drop | Flagged events   |
+|-------|-----------|------|------------------|
+| 7:00  | 77% → 68% | −9%  | kills 1-1        |
+| 11:00 | 92% → 85% | −7%  | no marked events |
+| 15:00 | 93% → 87% | −6%  | kills 1-1        |
+
+- **7:00** — Review:
+- **11:00** — Review:
+- **15:00** — Review:
+
+---
+
+## 2026-07-15 — Jinx — LOSS (`NA1_5602091104`)
+
+| Time | Win %     | Drop | Flagged events         |
+|------|-----------|------|------------------------|
+| 3:00 | 52% → 36% | −17% | kills 1-3              |
+| 7:00 | 49% → 32% | −18% | kills 0-3              |
+| 8:00 | 32% → 23% | −9%  | kills 1-2, lost dragon |
+
+- **3:00** — Review:
+- **7:00** — Review:
+- **8:00** — Review:
+
+---
+
+## 2026-07-15 — Zeri — LOSS (`NA1_5602083438`)
+
+| Time  | Win %     | Drop | Flagged events                    |
+|-------|-----------|------|-----------------------------------|
+| 4:00  | 41% → 32% | −8%  | kills 0-2                         |
+| 8:00  | 27% → 16% | −11% | kills 0-1 (you died), lost dragon |
+| 10:00 | 18% → 9%  | −9%  | kills 0-3 (you died)              |
+
+- **4:00** — Review:
+- **8:00** — Review:
+- **10:00** — Review:
+
+---
+
 ## 2026-07-14 — Syndra — WIN (`NA1_5601457684`)
 
 | Time | Win %     | Drop | Flagged events       |

@@ -1,6 +1,8 @@
 services:
   crawler:
-    build: .
+    build:
+      context: .
+      target: crawler
     env_file: .env # RIOT_API_KEY
     volumes:
       - ./data:/app/data
@@ -14,3 +16,14 @@ services:
         "-cooldown-days", "5",
         "-db", "/app/data/corpus.db",
       ]
+
+  # One-shot, opt-in (the profile keeps `docker compose up` from starting it):
+  #   docker compose run --rm retrain
+  # Cheap when nothing changed; retrains once a new patch crosses 5k games.
+  retrain:
+    build:
+      context: .
+      target: retrain
+    profiles: ["retrain"]
+    volumes:
+      - ./data:/app/data

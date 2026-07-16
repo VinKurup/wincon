@@ -73,6 +73,12 @@ wincon pull --riot-id "name#tag" --count 200
 
 # sanity-check what's stored (games, winrate, top champions) against op.gg
 wincon stats --riot-id "name#tag"
+
+# retrain model + price table once a new patch has 5k+ corpus games; no-op otherwise.
+# Runs wherever corpus.db lives (e.g. `docker compose run --rm retrain` on the
+# crawler box, cron-able); swings/judge/prices read the resulting
+# data/winprob-current.json and data/deathtax-current.json.
+wincon retrain
 ```
 
 If the `wincon` command isn't on your PATH, `python -m wincon <command>` is equivalent.

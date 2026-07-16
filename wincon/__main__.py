@@ -33,7 +33,7 @@ def main():
     p_swings = sub.add_parser("swings", help="biggest win-prob swings in your games")
     p_swings.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
     p_swings.add_argument("--last", type=int, default=10)
-    p_swings.add_argument("--model", default="data/winprob-1613.json")
+    p_swings.add_argument("--model", default="data/winprob-current.json")
     p_swings.add_argument(
         "--journal",
         nargs="?",
@@ -42,17 +42,28 @@ def main():
     )
 
     p_tax = sub.add_parser("tax", help="build the death-tax table from the corpus")
-    p_tax.add_argument("--model", default="data/winprob-1613.json")
+    p_tax.add_argument("--model", default="data/winprob-current.json")
     p_tax.add_argument("--out", default="data/deathtax.json")
     p_tax.add_argument("--patches", help="comma-separated gameVersion prefixes")
 
     p_judge = sub.add_parser("judge", help="net WP ledger: your deaths and kills priced against the corpus")
     p_judge.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
-    p_judge.add_argument("--model", default="data/winprob-1613.json")
-    p_judge.add_argument("--tax", default="data/deathtax.json")
+    p_judge.add_argument("--model", default="data/winprob-current.json")
+    p_judge.add_argument("--tax", default="data/deathtax-current.json")
 
     p_prices = sub.add_parser("prices", help="print the corpus price list (death/kill/trade per state)")
-    p_prices.add_argument("--tax", default="data/deathtax.json")
+    p_prices.add_argument("--tax", default="data/deathtax-current.json")
+
+    p_retrain = sub.add_parser(
+        "retrain",
+        help="features + train + tax for the newest patch with enough corpus games",
+    )
+    p_retrain.add_argument(
+        "--min-matches", type=int, default=5000,
+        help="corpus games a patch needs before it becomes the current model",
+    )
+    p_retrain.add_argument("--patch", help="skip detection and retrain this patch, e.g. 16.14")
+    p_retrain.add_argument("--force", action="store_true", help="redo steps whose outputs exist")
 
     args = parser.parse_args()
     if args.command == "tax":
@@ -68,6 +79,10 @@ def main():
         from .judge import prices
 
         prices(args.tax)
+    elif args.command == "retrain":
+        from .retrain import retrain
+
+        retrain(args.min_matches, patch=args.patch, force=args.force)
     elif args.command == "swings":
         from .swings import report
 

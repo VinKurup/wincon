@@ -41,9 +41,12 @@ def team_of(match):
 def frame_states(match, timeline):
     """Yield one feature dict per timeline frame (cumulative counters)."""
     teams = team_of(match)
+    # Aborted matches (endOfGameResult: Abort_Unexpected) ship empty team data.
     blue_win = next(
-        t["win"] for t in match["info"]["teams"] if t["teamId"] == 100
+        (t["win"] for t in match["info"]["teams"] if t["teamId"] == 100), None
     )
+    if blue_win is None:
+        return
     kills = {100: 0, 200: 0}
     towers = {100: 0, 200: 0}
     inhibs = {100: 0, 200: 0}

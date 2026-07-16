@@ -46,10 +46,13 @@ def main():
     p_tax.add_argument("--out", default="data/deathtax.json")
     p_tax.add_argument("--patches", help="comma-separated gameVersion prefixes")
 
-    p_judge = sub.add_parser("judge", help="price your deaths against the corpus")
+    p_judge = sub.add_parser("judge", help="net WP ledger: your deaths and kills priced against the corpus")
     p_judge.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
     p_judge.add_argument("--model", default="data/winprob-1613.json")
     p_judge.add_argument("--tax", default="data/deathtax.json")
+
+    p_prices = sub.add_parser("prices", help="print the corpus price list (death/kill/trade per state)")
+    p_prices.add_argument("--tax", default="data/deathtax.json")
 
     args = parser.parse_args()
     if args.command == "tax":
@@ -61,6 +64,10 @@ def main():
         from .judge import judge
 
         judge(args.riot_id, args.model, args.tax)
+    elif args.command == "prices":
+        from .judge import prices
+
+        prices(args.tax)
     elif args.command == "swings":
         from .swings import report
 

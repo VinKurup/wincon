@@ -52,7 +52,11 @@ model are in progress.
       turns your games into a net WP ledger — deaths cost the tax, kills and
       assists earn a share of the credit — and compares your per-situation
       rates to the corpus baseline
-- [ ] Phase 4b — more graders (recall timing, objective presence),
+- [x] Phase 4b — role-conditioned prices: tax and credit split by teamPosition
+      (an ADC death is not a support death), judge compares your rates to
+      corpus players in your role, `wincon prices --role BOTTOM`; crawler
+      target raised to 100k matches/patch to feed the finer buckets
+- [ ] Phase 4c — more graders (recall timing, objective presence),
       recurring-pattern report, cohort comparison vs same-role winners
 
 ## Setup

@@ -20,14 +20,14 @@ import orjson
 from .config import CORPUS_DB_PATH, DATA_DIR
 
 
-def corpus_patches():
+def corpus_patches(corpus_db):
     """Counter of (major, minor) patch -> match count over the whole corpus.
 
-    Backed by an incremental patch_cache table in corpus.db: only matches not
-    yet cached get decompressed, so a scan with no new matches is a single
+    Backed by an incremental patch_cache table in the corpus db: only matches
+    not yet cached get decompressed, so a scan with no new matches is a single
     SELECT and the daily cron no-op costs milliseconds.
     """
-    conn = sqlite3.connect(CORPUS_DB_PATH)
+    conn = sqlite3.connect(corpus_db)
     conn.execute("PRAGMA busy_timeout=10000")
     conn.execute(
         "CREATE TABLE IF NOT EXISTS patch_cache (match_id TEXT PRIMARY KEY, patch TEXT)"
@@ -57,10 +57,11 @@ def corpus_patches():
     return counts
 
 
-def retrain(min_matches, patch=None, force=False):
+def retrain(min_matches, patch=None, force=False, corpus_db=None, label=""):
+    corpus_db = corpus_db or CORPUS_DB_PATH
     if patch is None:
-        print("scanning corpus for patch counts...")
-        counts = corpus_patches()
+        print(f"scanning {corpus_db} for patch counts...")
+        counts = corpus_patches(corpus_db)
         for (maj, mnr), n in sorted(counts.items()):
             print(f"  {maj}.{mnr}: {n} matches")
         eligible = [p for p, n in counts.items() if n >= min_matches]
@@ -70,7 +71,7 @@ def retrain(min_matches, patch=None, force=False):
         patch = f"{maj}.{mnr}"
         print(f"newest patch with {min_matches}+ matches: {patch}")
 
-    tag = patch.replace(".", "")
+    tag = f"{label}-{patch.replace('.', '')}" if label else patch.replace(".", "")
     features_path = DATA_DIR / f"features-{tag}.csv"
     model_path = DATA_DIR / f"winprob-{tag}.json"
     tax_path = DATA_DIR / f"deathtax-{tag}.json"
@@ -79,7 +80,7 @@ def retrain(min_matches, patch=None, force=False):
         from .features import extract
 
         print(f"\nextracting features -> {features_path}")
-        extract(str(features_path), patches=[patch])
+        extract(str(features_path), patches=[patch], corpus_db=corpus_db)
     else:
         print(f"\n{features_path.name} exists, skipping extraction")
 
@@ -95,10 +96,14 @@ def retrain(min_matches, patch=None, force=False):
         from .judge import build_tax
 
         print(f"\nbuilding price table -> {tax_path}")
-        build_tax(str(model_path), str(tax_path), patches=[patch])
+        build_tax(str(model_path), str(tax_path), patches=[patch], corpus_db=corpus_db)
     else:
         print(f"{tax_path.name} exists, skipping price table")
 
-    shutil.copyfile(model_path, DATA_DIR / "winprob-current.json")
-    shutil.copyfile(tax_path, DATA_DIR / "deathtax-current.json")
-    print(f"\nwinprob-current.json and deathtax-current.json now point at patch {patch}")
+    prefix = f"{label}-" if label else ""
+    shutil.copyfile(model_path, DATA_DIR / f"winprob-{prefix}current.json")
+    shutil.copyfile(tax_path, DATA_DIR / f"deathtax-{prefix}current.json")
+    print(
+        f"\nwinprob-{prefix}current.json and deathtax-{prefix}current.json "
+        f"now point at patch {patch}"
+    )

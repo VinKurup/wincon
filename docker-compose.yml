@@ -18,9 +18,32 @@ services:
         "-db", "/app/data/corpus.db",
       ]
 
+  # Aspirational corpus: Master+ (apex tiers only exist in division I).
+  # Feeds deathtax-master-current.json via the second retrain cron line below.
+  crawler-master:
+    build:
+      context: .
+      target: crawler
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    command:
+      [
+        "-daemon",
+        "-target", "20000",
+        "-tiers", "MASTER,GRANDMASTER,CHALLENGER",
+        "-divisions", "I",
+        "-pages", "10",
+        "-cooldown-days", "5",
+        "-since-days", "14",
+        "-db", "/app/data/corpus-master.db",
+      ]
+
   # One-shot, opt-in (the profile keeps `docker compose up` from starting it):
   #   docker compose run --rm retrain
-  # Cheap when nothing changed; retrains once a new patch crosses 5k games.
+  #   docker compose run --rm retrain retrain --corpus /app/data/corpus-master.db --label master
+  # Cheap when nothing changed; retrains once a new patch crosses the threshold.
   retrain:
     build:
       context: .

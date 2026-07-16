@@ -25,6 +25,7 @@ def main():
     p_feat.add_argument(
         "--patches", help="comma-separated gameVersion prefixes to keep, e.g. 16.13,16.12"
     )
+    p_feat.add_argument("--corpus", help="corpus db path (default: data/corpus.db)")
 
     p_train = sub.add_parser("train", help="train the win-probability model")
     p_train.add_argument("--features", default="data/features.csv")
@@ -45,6 +46,7 @@ def main():
     p_tax.add_argument("--model", default="data/winprob-current.json")
     p_tax.add_argument("--out", default="data/deathtax.json")
     p_tax.add_argument("--patches", help="comma-separated gameVersion prefixes")
+    p_tax.add_argument("--corpus", help="corpus db path (default: data/corpus.db)")
 
     p_judge = sub.add_parser("judge", help="net WP ledger: your deaths and kills priced against the corpus")
     p_judge.add_argument("--riot-id", default=DEFAULT_RIOT_ID)
@@ -65,13 +67,18 @@ def main():
     )
     p_retrain.add_argument("--patch", help="skip detection and retrain this patch, e.g. 16.14")
     p_retrain.add_argument("--force", action="store_true", help="redo steps whose outputs exist")
+    p_retrain.add_argument("--corpus", help="corpus db path (default: data/corpus.db)")
+    p_retrain.add_argument(
+        "--label", default="",
+        help="artifact name tag, e.g. master -> winprob-master-current.json",
+    )
 
     args = parser.parse_args()
     if args.command == "tax":
         from .judge import build_tax
 
         patches = args.patches.split(",") if args.patches else None
-        build_tax(args.model, args.out, patches=patches)
+        build_tax(args.model, args.out, patches=patches, corpus_db=args.corpus)
     elif args.command == "judge":
         from .judge import judge
 
@@ -83,7 +90,13 @@ def main():
     elif args.command == "retrain":
         from .retrain import retrain
 
-        retrain(args.min_matches, patch=args.patch, force=args.force)
+        retrain(
+            args.min_matches,
+            patch=args.patch,
+            force=args.force,
+            corpus_db=args.corpus,
+            label=args.label,
+        )
     elif args.command == "swings":
         from .swings import report
 
@@ -108,7 +121,7 @@ def main():
         from .features import extract
 
         patches = args.patches.split(",") if args.patches else None
-        extract(args.out, all_frames=args.all_frames, patches=patches)
+        extract(args.out, all_frames=args.all_frames, patches=patches, corpus_db=args.corpus)
 
 
 if __name__ == "__main__":

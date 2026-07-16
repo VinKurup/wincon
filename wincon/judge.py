@@ -127,9 +127,9 @@ def match_transitions(match, timeline, model):
             )
 
 
-def build_tax(model_path, out_path, patches=None):
+def build_tax(model_path, out_path, patches=None, corpus_db=None):
     model = load_model(model_path)
-    conn = sqlite3.connect(CORPUS_DB_PATH)
+    conn = sqlite3.connect(corpus_db or CORPUS_DB_PATH)
     conn.execute("PRAGMA busy_timeout=10000")
 
     # acc[bucket][(deaths, kills)] = [sum of wp deltas, minutes]; counts cap at 2.

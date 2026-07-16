@@ -116,9 +116,9 @@ def sample_states(match_id, states):
     return [rng.choice(group) for _, group in sorted(by_interval.items())]
 
 
-def extract(out_path, all_frames=False, patches=None):
+def extract(out_path, all_frames=False, patches=None, corpus_db=None):
     """patches: optional list of gameVersion prefixes to keep, e.g. ["16.13", "16.12"]."""
-    conn = sqlite3.connect(CORPUS_DB_PATH)
+    conn = sqlite3.connect(corpus_db or CORPUS_DB_PATH)
     conn.execute("PRAGMA busy_timeout=10000")
     n_matches = n_rows = n_skipped = 0
     with open(out_path, "w", newline="") as f:

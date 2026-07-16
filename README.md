@@ -83,6 +83,12 @@ wincon stats --riot-id "name#tag"
 # crawler box, cron-able); swings/judge/prices read the resulting
 # data/winprob-current.json and data/deathtax-current.json.
 wincon retrain
+
+# aspirational corpus: the crawler-master compose service fills corpus-master.db
+# with Master+ games; retrain it with a label to get a second price table,
+# then compare yourself against it instead of your peers
+wincon retrain --corpus data/corpus-master.db --label master
+wincon judge --tax data/deathtax-master-current.json
 ```
 
 If the `wincon` command isn't on your PATH, `python -m wincon <command>` is equivalent.

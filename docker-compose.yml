@@ -10,7 +10,7 @@ services:
     command:
       [
         "-daemon",
-        "-target", "20000",
+        "-target", "100000",
         "-tiers", "EMERALD,DIAMOND",
         "-pages", "4",
         "-cooldown-days", "5",

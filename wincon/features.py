@@ -9,9 +9,10 @@ correlated-successive-states overfitting problem.
 import csv
 import gzip
 import hashlib
-import json
 import random
 import sqlite3
+
+import orjson
 
 from .config import CORPUS_DB_PATH
 
@@ -125,13 +126,13 @@ def extract(out_path, all_frames=False, patches=None):
         writer.writeheader()
         rows = conn.execute("SELECT match_id, match_gz, timeline_gz FROM matches")
         for match_id, mgz, tgz in rows:
-            match = json.loads(gzip.decompress(mgz))
+            match = orjson.loads(gzip.decompress(mgz))
             if patches and not any(
                 match["info"]["gameVersion"].startswith(p) for p in patches
             ):
                 n_skipped += 1
                 continue
-            timeline = json.loads(gzip.decompress(tgz))
+            timeline = orjson.loads(gzip.decompress(tgz))
             states = list(frame_states(match, timeline))
             if not all_frames:
                 states = sample_states(match_id, states)

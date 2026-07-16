@@ -25,6 +25,7 @@ import json
 import sqlite3
 from collections import defaultdict
 
+import orjson
 import pandas as pd
 
 from . import db
@@ -112,12 +113,12 @@ def build_tax(model_path, out_path, patches=None):
     kills_total = defaultdict(int)
     n_matches = 0
     for mgz, tgz in conn.execute("SELECT match_gz, timeline_gz FROM matches"):
-        match = json.loads(gzip.decompress(mgz))
+        match = orjson.loads(gzip.decompress(mgz))
         if patches and not any(
             match["info"]["gameVersion"].startswith(p) for p in patches
         ):
             continue
-        timeline = json.loads(gzip.decompress(tgz))
+        timeline = orjson.loads(gzip.decompress(tgz))
         for key, deaths, kills, delta, _ in match_transitions(match, timeline, model):
             slot = acc[key][(min(deaths, 2), min(kills, 2))]
             slot[0] += delta

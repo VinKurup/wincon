@@ -11,24 +11,49 @@ are repointed at the chosen patch's artifacts.
 """
 
 import gzip
-import json
 import shutil
 import sqlite3
 from collections import Counter
+
+import orjson
 
 from .config import CORPUS_DB_PATH, DATA_DIR
 
 
 def corpus_patches():
-    """Counter of (major, minor) patch -> match count over the whole corpus."""
+    """Counter of (major, minor) patch -> match count over the whole corpus.
+
+    Backed by an incremental patch_cache table in corpus.db: only matches not
+    yet cached get decompressed, so a scan with no new matches is a single
+    SELECT and the daily cron no-op costs milliseconds.
+    """
     conn = sqlite3.connect(CORPUS_DB_PATH)
     conn.execute("PRAGMA busy_timeout=10000")
-    counts = Counter()
-    for (mgz,) in conn.execute("SELECT match_gz FROM matches"):
-        ver = json.loads(gzip.decompress(mgz))["info"].get("gameVersion", "")
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS patch_cache (match_id TEXT PRIMARY KEY, patch TEXT)"
+    )
+    new = []
+    for mid, mgz in conn.execute(
+        "SELECT m.match_id, m.match_gz FROM matches m"
+        " LEFT JOIN patch_cache c ON c.match_id = m.match_id"
+        " WHERE c.match_id IS NULL"
+    ):
+        ver = orjson.loads(gzip.decompress(mgz))["info"].get("gameVersion", "")
         parts = ver.split(".")[:2]
-        if len(parts) == 2 and all(p.isdigit() for p in parts):
-            counts[(int(parts[0]), int(parts[1]))] += 1
+        ok = len(parts) == 2 and all(p.isdigit() for p in parts)
+        # malformed/aborted matches cache as "" so they are never rescanned
+        new.append((mid, ".".join(parts) if ok else ""))
+    if new:
+        conn.executemany("INSERT OR REPLACE INTO patch_cache VALUES (?, ?)", new)
+        conn.commit()
+        print(f"  cached patch for {len(new)} new matches")
+
+    counts = Counter()
+    for patch, n in conn.execute(
+        "SELECT patch, COUNT(*) FROM patch_cache WHERE patch != '' GROUP BY patch"
+    ):
+        maj, mnr = patch.split(".")
+        counts[(int(maj), int(mnr))] += n
     return counts
 
 
